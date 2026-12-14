@@ -1,27 +1,26 @@
-import { auth } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/db";
+import { getSessionOrgId } from "@/lib/auth";
 
 export async function getOrganizationBySlug(slug: string) {
   if (!prisma) return null;
   return prisma.organization.findUnique({ where: { slug } });
 }
 
-export async function getOrganizationByClerkId(clerkOrgId: string) {
+export async function getOrganizationById(id: string) {
   if (!prisma) return null;
-  return prisma.organization.findUnique({ where: { clerkOrgId } });
+  return prisma.organization.findUnique({ where: { id } });
 }
 
 export type DashboardOrgResult =
   | { ok: true; org: { id: string; name: string; slug: string } }
-  | { ok: false; reason: "unauthenticated" | "no_clerk_org" | "not_setup" };
+  | { ok: false; reason: "unauthenticated" | "not_setup" };
 
 export async function requireDashboardOrganization(): Promise<DashboardOrgResult> {
-  const { userId, orgId } = await auth();
-  if (!userId) return { ok: false, reason: "unauthenticated" };
-  if (!orgId) return { ok: false, reason: "no_clerk_org" };
+  const orgId = await getSessionOrgId();
+  if (!orgId) return { ok: false, reason: "unauthenticated" };
 
-  const org = await getOrganizationByClerkId(orgId);
-  if (!org) return { ok: false, reason: "not_setup" };
+  const org = await getOrganizationById(orgId);
+  if (!org) return { ok: false, reason: "unauthenticated" };
 
   return { ok: true, org: { id: org.id, name: org.name, slug: org.slug } };
 }

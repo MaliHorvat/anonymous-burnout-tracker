@@ -1,9 +1,6 @@
-import { SetupView } from "@/components/SetupView";
+import { redirect } from "next/navigation";
 
-export const metadata = {
-  title: "Nastavitev podjetja | Burnout Tracker",
-};
-
+// Nastavitev je zdaj del registracije.
 export default function SetupPage() {
-  return <SetupView />;
+  redirect("/dashboard");
 }

@@ -59,11 +59,11 @@ const FEATURES = [
 ];
 
 const SAAS_CHECKLIST = [
-  "Clerk račun z omogočenimi Organizations (B2B prijava)",
+  "Lastna prijava z e-pošto in geslom — brez zunanjih storitev",
   "MySQL baza na NEOSERV (ločena od drugih produktov)",
-  "Vercel deploy z env: DATABASE_URL, CLERK_*, NEXT_PUBLIC_APP_URL",
+  "Vercel deploy z env: DATABASE_URL, AUTH_SECRET, NEXT_PUBLIC_APP_URL",
   "DNS: anketa.vasadomena.si → CNAME na Vercel",
-  "Vsako podjetje: registracija → /setup → delitev /s/slug",
+  "Vsako podjetje: registracija → nadzorna plošča → delitev /s/slug",
 ];
 
 export function LandingPage() {
@@ -194,8 +194,7 @@ export function LandingPage() {
             <h3 className="mt-8 font-semibold text-slate-900 dark:text-slate-50">Za vsako novo podjetje (stranka)</h3>
             <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-slate-700 dark:text-slate-300">
               <li>Registracija na <Link href="/sign-up" className="text-teal-700 underline dark:text-teal-400">/sign-up</Link></li>
-              <li>Ustvarjanje organizacije v Clerk (ime podjetja)</li>
-              <li>Nastavitev na <Link href="/setup" className="text-teal-700 underline dark:text-teal-400">/setup</Link> — ime in URL ankete</li>
+              <li>Ime podjetja, URL ankete, e-pošta in geslo — vse v enem koraku</li>
               <li>Urejanje vprašanj v nadzorni plošči → <strong>Urejanje ankete</strong></li>
               <li>Kopiranje povezave iz <strong>Pregled</strong> ali <strong>Nastavitve</strong></li>
               <li>Pošiljanje povezave zaposlenim (e-pošta, intranet, QR koda)</li>

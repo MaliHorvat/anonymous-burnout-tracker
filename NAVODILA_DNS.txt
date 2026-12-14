@@ -165,12 +165,8 @@ Ali zacasno na racunalniku nastavite DNS na:
   ali 1.1.1.1 (Cloudflare)
 
 
-CLERK NASTAVITVE (ko DNS zacne delovati)
-----------------------------------------
-V Clerk Dashboard -> Domains dodajte OBE:
-  https://anketa.visionone.si
-  https://anonymous-burnout-tracker.vercel.app
-
+VERCEL NASTAVITVE (ko DNS zacne delovati)
+-----------------------------------------
 V Vercel Environment Variables:
   NEXT_PUBLIC_APP_URL=https://anketa.visionone.si
 
@@ -180,4 +176,4 @@ PO PROPAGACIJI PREVERITE
 1. https://anketa.visionone.si/                    -> landing stran
 2. https://anketa.visionone.si/api/health         -> {"ok":true,"db":true}
 3. https://anketa.visionone.si/sign-up            -> registracija
-4. https://anketa.visionone.si/setup              -> nastavitev podjetja
+4. https://anketa.visionone.si/sign-in            -> prijava podjetja

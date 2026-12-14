@@ -414,11 +414,7 @@ export function DashboardSettings({ organization }: { organization: Organization
         </div>
       ) : (
         <p className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
-          Podatki organizacije se še nalagajo. Če se povezava ne prikaže, dokončajte nastavitev na{" "}
-          <a href="/setup" className="font-semibold underline">
-            /setup
-          </a>
-          .
+          Podatki organizacije se še nalagajo. Če se povezava ne prikaže, osvežite stran.
         </p>
       )}
 
@@ -428,7 +424,7 @@ export function DashboardSettings({ organization }: { organization: Organization
           <li>· Ne shranjujemo imen, e-pošte ali IP naslovov zaposlenih.</li>
           <li>· V bazi so le ocene, neobvezne opombe in čas oddaje.</li>
           <li>· Podatki so ločeni po organizacijah (podjetjih).</li>
-          <li>· Dostop do nadzorne plošče prek Clerk računa in organizacije.</li>
+          <li>· Dostop do nadzorne plošče le z e-pošto in geslom podjetja.</li>
         </ul>
       </div>
     </div>

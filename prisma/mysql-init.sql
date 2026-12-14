@@ -53,3 +53,13 @@ CREATE TABLE IF NOT EXISTS `submissions` (
   INDEX `submissions_created_at_idx` (`created_at`),
   CONSTRAINT `submissions_organization_id_fkey` FOREIGN KEY (`organization_id`) REFERENCES `organizations` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `org_accounts` (
+  `organization_id` VARCHAR(191) NOT NULL,
+  `email` VARCHAR(191) NOT NULL,
+  `password_hash` VARCHAR(255) NOT NULL,
+  `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  PRIMARY KEY (`organization_id`),
+  UNIQUE INDEX `org_accounts_email_key` (`email`),
+  CONSTRAINT `org_accounts_organization_id_fkey` FOREIGN KEY (`organization_id`) REFERENCES `organizations` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

@@ -1,6 +1,6 @@
 # Anonymous Burnout Tracker
 
-Anonimna anketa (8 vprašanj + opombe) + večpodjetniška nadzorna plošča z Clerk.  
+Anonimna anketa (8 vprašanj + opombe) + večpodjetniška nadzorna plošča z lastno prijavo (e-pošta + geslo).  
 **Domena:** `anketa.visionone.si` · **Baza:** MySQL na NEOSERV · **App:** Vercel
 
 ---
@@ -62,8 +62,8 @@ npm run dev
 ```
 
 - Anketa: http://localhost:3000 (domov) · http://localhost:3000/s/vase-podjetje (anketa podjetja)
-- Admin: http://localhost:3000/dashboard (Clerk prijava)
-- Nastavitev: http://localhost:3000/setup
+- Registracija podjetja: http://localhost:3000/sign-up
+- Admin: http://localhost:3000/dashboard (prijava na /sign-in)
 
 ---
 
@@ -80,11 +80,11 @@ V **Vercel → Settings → Environment Variables**:
 | Spremenljivka | Vrednost |
 |---------------|----------|
 | `DATABASE_URL` | MySQL connection string iz NEOSERV |
-| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Iz [Clerk Dashboard](https://dashboard.clerk.com) |
-| `CLERK_SECRET_KEY` | Iz Clerk Dashboard |
+| `AUTH_SECRET` | dolg naključen niz (npr. 64 znakov) — podpisuje prijavne piškotke |
 | `NEXT_PUBLIC_APP_URL` | `https://anketa.visionone.si` |
 
-V Clerk omogoči **Organizations** (Settings → Organizations).
+Clerk se ne uporablja več — spremenljivke `CLERK_*` lahko v Vercelu izbrišeš.
+Tabela `org_accounts` (računi podjetij) se ustvari sama ob prvi registraciji.
 
 **Deploy** → preveri `https://tvoj-projekt.vercel.app`
 
@@ -115,15 +115,15 @@ V Clerk omogoči **Organizations** (Settings → Organizations).
 
 ## 5. Preverjanje
 
-1. https://anketa.visionone.si — registracija podjetja, nastavitev, delitev povezave `/s/vase-podjetje`
-2. https://anketa.visionone.si/dashboard — Clerk prijava, pregled odgovorov in opomb
-3. phpMyAdmin — tabele `organizations` in `submissions`
+1. https://anketa.visionone.si/sign-up — registracija podjetja (ime, URL ankete, e-pošta, geslo)
+2. https://anketa.visionone.si/dashboard — pregled odgovorov in opomb
+3. phpMyAdmin — tabele `organizations`, `org_accounts` in `submissions`
 
 ---
 
 ## Varnost
 
 - Anketa ne zbira imen, e-pošte ali IP-jev zaposlenih (ocene + neobvezne opombe + čas)
-- Nadzorna plošča je zaščitena z **Clerk** (račun + organizacija)
+- Nadzorna plošča je zaščitena z e-pošto in geslom podjetja (geslo shranjeno kot scrypt hash, seja v podpisanem httpOnly piškotku)
 - Podatki so ločeni po podjetjih (`organization_id`)
 - `DATABASE_URL` samo na strežniku (Vercel env), nikoli v git

@@ -13,7 +13,7 @@ https://anketa.visionone.si/s/moje-podjetje
 2) TEHNICNI SKLAD
 -----------------
 - Next.js 15 (App Router)
-- Clerk (registracija, prijava, organizations)
+- Lastna prijava: e-posta + geslo (brez zunanjih storitev)
 - Prisma + MySQL
 - Vercel (deploy)
 
@@ -23,12 +23,7 @@ https://anketa.visionone.si/s/moje-podjetje
 Nastavi lokalno in na Vercel:
 
 DATABASE_URL=
-NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=
-CLERK_SECRET_KEY=
-NEXT_PUBLIC_CLERK_SIGN_IN_URL=/sign-in
-NEXT_PUBLIC_CLERK_SIGN_UP_URL=/sign-up
-NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL=/dashboard
-NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL=/setup
+AUTH_SECRET=   (dolg nakljucen niz, npr. 64 znakov)
 NEXT_PUBLIC_APP_URL=https://anketa.visionone.si
 
 Opomba:
@@ -53,24 +48,17 @@ http://localhost:3000
 2. V Vercel Project Settings -> Environment Variables dodaj vse env iz tocke 3.
 3. Nastavi DNS:
    - anketa.visionone.si kot CNAME na Vercel target.
-4. V Clerk dashboard:
-   - omogoci Organizations
-   - dodaj dovoljene domene (anketa.visionone.si in vercel.app domeno)
-5. Zazeni migracijo:
+4. Zazeni migracijo:
    - npm run db:push (na produkcijsko bazo)
 
 
 6) TOK ZA NOVEGA KUPCA (PODJETJE)
 ---------------------------------
-1. Odpre /sign-up in ustvari racun.
-2. Ustvari organizacijo (ime podjetja).
-3. Aplikacija preusmeri na /setup.
-4. V setupu nastavi:
-   - ime podjetja
-   - slug (URL del)
-5. Po potrditvi gre na /dashboard.
-6. V Dashboard -> Urejanje ankete prilagodi vprasanja.
-7. V Pregled/Nastavitve kopira povezavo in jo deli zaposlenim.
+1. Odpre /sign-up in vpise: ime podjetja, URL ankete (slug), e-posto in geslo.
+2. Po registraciji gre takoj na /dashboard.
+3. V Dashboard -> Urejanje ankete prilagodi vprasanja.
+4. V Pregled/Nastavitve kopira povezavo in jo deli zaposlenim.
+5. Naslednjic se prijavi na /sign-in.
 
 
 7) TOK ZA ZAPOSLENE
@@ -99,23 +87,16 @@ V Dashboard -> Urejanje ankete klikni:
 Sistem bo znova nalozil 8 privzetih aktivnih vprasanj.
 
 
-10) CE SETUP VRNE "NEAVTORIZIRANO"
-----------------------------------
-To pomeni, da streznik ne vidi Clerk seje.
-
-Preveri:
-1. Osvezi stran in se ponovno prijavi
-2. V zgornjem desnem kotu mora biti izbrana organizacija (ne Personal)
-3. V Clerk Dashboard -> Domains dodaj:
-   - https://anketa.visionone.si
-4. V Clerk -> Sessions -> Cookie settings:
-   - SameSite: Lax ali None (ce None, potreben HTTPS)
-5. Po registraciji pocakaj 2-3 sekunde pred klikom "Dokončaj nastavitev"
-
-Aplikacija zdaj poslje Bearer token z vsakim API klicem.
+10) CE PRIJAVA NE DELUJE
+------------------------
+1. Odpri https://anketa.visionone.si/api/health -> mora vrniti {"ok":true,"db":true}
+2. Preveri, da je na Vercelu nastavljen AUTH_SECRET (po spremembi Redeploy).
+   Ce AUTH_SECRET zamenjas, se morajo vsi ponovno prijaviti.
+3. Pozabljeno geslo: zaenkrat ga ponastavi razvijalec (samodejne ponastavitve
+   po e-posti aplikacija se nima).
 
 
-11) CE SETUP VRNE "OMREZNO NAPAKO" ALI NE SHRANI
+11) CE REGISTRACIJA VRNE "OMREZNO NAPAKO" ALI NE SHRANI
 ------------------------------------------------
 Vzrok je obicajno API, ki ne vrne JSON (404/500 HTML).
 
@@ -123,36 +104,16 @@ Preveri:
 1. Odpri: https://anketa.visionone.si/api/health
    - mora vrniti: {"ok":true,"db":true}
 2. Ce je db:false -> DATABASE_URL na Vercelu ni pravilen ali baza ni dosegljiva
-3. Ce je 404 na /api/organization/setup -> redeploy zadnje verzije
-4. V Clerk Dashboard dodaj domene:
-   - https://anketa.visionone.si
-   - https://anonymous-burnout-tracker.vercel.app
-5. V Clerk -> Organizations mora biti omogoceno
-6. Po registraciji mora biti izbrana organizacija (ne Personal account)
+3. Ce je 404 na /api/auth/register -> redeploy zadnje verzije
 
 Za MySQL na Vercel uporabi connection string z:
 ?connection_limit=1
 
 
-12) CE REGISTRACIJA OSTAJA NA ISTI STRANI
------------------------------------------
-Preveri:
-1. Clerk kljuce (publishable + secret)
-2. Clerk Organizations enabled
-3. Redirect URL nastavitve v Clerk
-4. Da ni blokiran third-party cookie/script
-5. Console napake v browserju
-
-V tej verziji je dodan force/fallback redirect:
-- sign-up -> /setup
-- sign-in -> /dashboard
-
-
 13) HITRI TEST (CHECKLIST)
 --------------------------
-[ ] /sign-up deluje in po registraciji preusmeri na /setup
-[ ] Ustvarjanje organizacije deluje
-[ ] Setup shrani ime + slug
+[ ] /sign-up deluje in po registraciji preusmeri na /dashboard
+[ ] Odjava in ponovna prijava na /sign-in deluje
 [ ] Dashboard prikaze javni link
 [ ] /s/{slug} je javno dostopen
 [ ] Oddaja ankete se vidi v dashboardu
@@ -162,14 +123,13 @@ V tej verziji je dodan force/fallback redirect:
 --------------------
 - Nikoli ne commitaj .env ali .env.local.
 - Podatki zaposlenih naj ostanejo anonimni.
-- Dostop do dashboard API naj bo preko Clerk auth.
+- Dostop do dashboard API je zascite z e-posto + geslom (podpisan piskotek).
 
 
 15) PODPORA / VZDRZEVANJE
 -------------------------
 Priporoceni periodicni koraki:
 - preveri Vercel deployment status
-- preveri Clerk domene in kljuce
 - preveri zdravje baze
 - testiraj oddajo ankete 1x tedensko
 

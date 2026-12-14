@@ -16,12 +16,7 @@ export async function GET() {
   const orgResult = await requireDashboardOrganization();
   if (!orgResult.ok) {
     const status = orgResult.reason === "unauthenticated" ? 401 : 403;
-    const error =
-      orgResult.reason === "no_clerk_org"
-        ? "Izberite organizacijo v meniju zgoraj desno."
-        : orgResult.reason === "not_setup"
-          ? "Organizacija še ni nastavljena."
-          : "Neavtorizirano.";
+    const error = orgResult.reason === "not_setup" ? "Organizacija še ni nastavljena." : "Neavtorizirano.";
     return NextResponse.json({ ok: false, error }, { status });
   }
 

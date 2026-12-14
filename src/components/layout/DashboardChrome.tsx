@@ -1,11 +1,11 @@
 "use client";
 
-import { OrganizationSwitcher, UserButton, useOrganization } from "@clerk/nextjs";
 import type { LucideIcon } from "lucide-react";
 import {
   BarChart3,
   ClipboardList,
   LayoutDashboard,
+  LogOut,
   Menu,
   MessageSquare,
   MessageSquarePlus,
@@ -13,6 +13,7 @@ import {
   Shield,
 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { BurnoutLogo } from "@/components/brand/BurnoutLogo";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 
@@ -41,7 +42,13 @@ type Props = {
 };
 
 export function DashboardChrome({ active, onNavigate, orgName, children }: Props) {
-  const { organization } = useOrganization();
+  const router = useRouter();
+
+  async function logout() {
+    await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" }).catch(() => {});
+    router.replace("/sign-in");
+    router.refresh();
+  }
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-100 dark:bg-slate-950">
@@ -50,30 +57,21 @@ export function DashboardChrome({ active, onNavigate, orgName, children }: Props
           <button type="button" className="rounded-lg p-1.5 hover:bg-white/10 lg:hidden" aria-label="Meni">
             <Menu className="h-5 w-5" />
           </button>
-          <BurnoutLogo subtitle={orgName || organization?.name || "Admin"} variant="onDark" />
+          <BurnoutLogo subtitle={orgName || "Admin"} variant="onDark" />
         </div>
         <div className="flex items-center gap-2 sm:gap-3">
           <Link href="/" className="hidden text-sm text-teal-100 hover:text-white sm:inline">
             ← Domov
           </Link>
           <ThemeToggle onDark />
-          <OrganizationSwitcher
-            hidePersonal
-            afterSelectOrganizationUrl="/dashboard"
-            appearance={{
-              elements: {
-                organizationSwitcherTrigger:
-                  "rounded-lg bg-white/10 px-2 py-1.5 text-white hover:bg-white/15 text-sm",
-              },
-            }}
-          />
-          <UserButton
-            appearance={{
-              elements: {
-                avatarBox: "h-8 w-8",
-              },
-            }}
-          />
+          <button
+            type="button"
+            onClick={() => void logout()}
+            className="flex items-center gap-1.5 rounded-lg bg-white/10 px-2.5 py-1.5 text-sm text-white hover:bg-white/15"
+          >
+            <LogOut className="h-4 w-4" aria-hidden />
+            <span className="hidden sm:inline">Odjava</span>
+          </button>
         </div>
       </header>
 

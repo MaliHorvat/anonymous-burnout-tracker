@@ -1,34 +1,14 @@
 "use client";
 
-import { useAuth } from "@clerk/nextjs";
 import { useCallback } from "react";
 
-type AuthFetchInit = RequestInit & {
-  /** Osveži Clerk žeton (npr. po ustvarjanju organizacije). */
-  skipCache?: boolean;
-};
+type AuthFetchInit = RequestInit & { skipCache?: boolean };
 
+// Seja je v piškotku (httpOnly), zato zadošča navaden fetch.
 export function useAuthFetch() {
-  const { getToken } = useAuth();
-
-  const authFetch = useCallback(
-    async (input: RequestInfo | URL, init?: AuthFetchInit) => {
-      const { skipCache, ...fetchInit } = init ?? {};
-      const token = await getToken(skipCache ? { skipCache: true } : undefined);
-      const headers = new Headers(fetchInit.headers);
-
-      if (token) {
-        headers.set("Authorization", `Bearer ${token}`);
-      }
-
-      return fetch(input, {
-        ...fetchInit,
-        credentials: "same-origin",
-        headers,
-      });
-    },
-    [getToken],
-  );
-
-  return authFetch;
+  return useCallback(async (input: RequestInfo | URL, init?: AuthFetchInit) => {
+    const { skipCache: _skip, ...fetchInit } = init ?? {};
+    void _skip;
+    return fetch(input, { ...fetchInit, credentials: "same-origin", cache: "no-store" });
+  }, []);
 }

@@ -16,7 +16,7 @@ export function apiErrorMessage(
 ): string {
   if (data?.error) return data.error;
   if (raw && !raw.startsWith("{")) {
-    return `Strežnik je vrnil nepričakovan odgovor (${res.status}). Preverite Clerk in bazo.`;
+    return `Strežnik je vrnil nepričakovan odgovor (${res.status}). Preverite povezavo z bazo.`;
   }
   return fallback;
 }
